@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkSide: Security Basics</title>
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-color: #050505;
+            --panel-bg: #0f0f0f;
+            --text-main: #cccccc;
+            --text-muted: #888;
+            --accent-red: #ff3333;
+            --accent-dim: #4a1111;
+            --border-color: #333;
+            --scroll-thumb: #ff3333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- SNOW ANIMATION --- */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: #222;
+            user-select: none;
+            z-index: 0;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+
+        /* --- LAYOUT --- */
+        .container {
+            max-width: 1400px;
+            width: 95%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            z-index: 2;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px 0;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 8px var(--accent-red);
+            font-size: 2rem;
+        }
+
+        /* --- MANIFESTO BOX --- */
+        .manifesto {
+            border: 1px dashed var(--accent-red);
+            background: rgba(255, 51, 51, 0.05);
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- TABS SYSTEM --- */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: #777;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-red);
+            color: #000;
+            border-color: var(--accent-red);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+        }
+
+        /* --- CONTENT AREA --- */
+        .content-area {
+            flex-grow: 1;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .category-header {
+            padding: 10px 15px;
+            background: var(--accent-dim);
+            color: var(--accent-red);
+            border-bottom: 1px solid var(--accent-red);
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .links-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); /* Сетка карточек */
+            gap: 20px;
+            align-content: start;
+        }
+
+        /* --- SCROLLBAR --- */
+        .links-container::-webkit-scrollbar { width: 8px; }
+        .links-container::-webkit-scrollbar-track { background: #111; }
+        .links-container::-webkit-scrollbar-thumb { background: var(--scroll-thumb); }
+
+        /* --- OPEN CARD STYLE --- */
+        .link-card {
+            border: 1px solid #333;
+            background: #0a0a0a;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .link-card:hover {
+            border-color: var(--accent-red);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transform: translateY(-2px);
+            background: #111;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 8px;
+        }
+
+        .link-index { 
+            color: var(--accent-red); 
+            margin-right: 10px; 
+            font-size: 0.8em; 
+            font-weight: bold;
+        }
+        
+        .link-name { 
+            font-weight: bold; 
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .link-desc {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            flex-grow: 1; /* Чтобы кнопки были на одном уровне */
+            margin-bottom: 15px;
+        }
+
+        .access-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: var(--accent-red);
+            padding: 8px 0;
+            text-align: center;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .access-btn:hover {
+            background: var(--accent-red);
+            color: #000;
+            border-color: var(--accent-red);
+        }
+
+        /* --- FOOTER & CREDITS --- */
+        footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #444;
+            flex-shrink: 0;
+            border-top: 1px solid #222;
+            margin-top: 10px;
+        }
+
+        .credits-box {
+            margin-top: 5px;
+            display: inline-block;
+            padding: 5px 15px;
+            border: 1px dashed #333;
+        }
+
+        .credits-link {
+            color: var(--accent-red);
+            text-decoration: none;
+            font-weight: bold;
+            position: relative;
+        }
+        
+        .credits-link:hover {
+            text-shadow: 0 0 10px var(--accent-red);
+            text-decoration: underline;
+        }
+
+        .blink { animation: blinker 2s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+    <div id="snow-container"></div>
+
+    <div class="container">
+        <header>
+            <div class="manifesto">
+                База для участников DarkSide <br>
+                Принципы безопасности на каждый день для каждого участника, от гурмана
+            </div>
+            <h1>Protocol: 2026</h1>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="loadCategory('privacy')">01. Анонимность</button>
+            <button class="tab-btn" onclick="loadCategory('learning')">02. Обучение</button>
+            <button class="tab-btn" onclick="loadCategory('tools')">03. Софт</button>
+            <button class="tab-btn" onclick="loadCategory('intel')">04. OSINT</button>
+        </div>
+
+        <div class="content-area">
+            <div class="category-header">
+                <span id="cat-title">> WAITING FOR INPUT...</span>
+                <span style="opacity: 0.7;">STATUS: UNLOCKED</span>
+            </div>
+            <div class="links-container" id="links-list"></div>
+        </div>
+
+        <footer>
+            <div>// Оставайтесь в безопасности. Гурман вас защитит. //</div>
+            
+            <div class="credits-box">
+                <span class="blink">></span> EXEC BY 
+                <a href="https://t.me/eucerinn" target="_blank" class="credits-link">EUCERINN</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // === БАЗА ДАННЫХ ===
+        const database = {
+            privacy: [
+                { name: "Tor Project", url: "https://www.torproject.org/", desc: "Браузер для анонимного доступа к сети. Маршрутизирует трафик через три узла, скрывая ваш реальный IP." },
+                { name: "Tails OS", url: "https://tails.boum.org/", desc: "Портативная ОС на флешке. Забывает все действия сразу после выключения компьютера." },
+                { name: "Whonix", url: "https://www.whonix.org/", desc: "Операционная система для VirtualBox. Гарантирует, что ни один байт не уйдет в сеть мимо Tor." },
+                { name: "Signal Messenger", url: "https://signal.org/", desc: "Эталон защищенного общения. Использует сквозное шифрование и не хранит метаданные." },
+                { name: "Proton Mail", url: "https://proton.me/mail", desc: "Швейцарская почта с шифрованием. Данные хранятся в зашифрованном виде, ключи только у вас." },
+                { name: "Mullvad VPN", url: "https://mullvad.net/", desc: "VPN, который не требует даже email для регистрации. Вы получаете только номер аккаунта." },
+                { name: "VeraCrypt", url: "https://www.veracrypt.fr/", desc: "Программа для создания надежных крипто-контейнеров. Прячет файлы так, что их невозможно найти." },
+                { name: "KeePassXC", url: "https://keepassxc.org/", desc: "Оффлайн-хранилище паролей. Ваша база паролей лежит только на вашем диске, а не в облаке." },
+                { name: "Brave Browser", url: "https://brave.com/", desc: "Быстрый браузер на базе Chrome, который по умолчанию режет рекламу и трекеры слежения." },
+                { name: "AnonAddy", url: "https://anonaddy.com/", desc: "Генератор почтовых алиасов. Позволяет не светить основной email при регистрации на сайтах." },
+                { name: "SimpleLogin", url: "https://simplelogin.io/", desc: "Продвинутая защита почты. Создает 'маски' для email, которые пересылают письма на основной ящик." },
+                { name: "BleachBit", url: "https://www.bleachbit.org/", desc: "Цифровой шредер. Удаляет временные файлы, куки и историю так, что их нельзя восстановить." },
+                { name: "Temp Mail", url: "https://temp-mail.org/", desc: "Одноразовая почта. Идеально для сайтов, где нужно подтвердить регистрацию и забыть." },
+                { name: "I2P Project", url: "https://geti2p.net/", desc: "Анонимная сеть внутри интернета. Используется для скрытых сайтов и неотслеживаемого обмена файлами." },
+                { name: "GrapheneOS", url: "https://grapheneos.org/", desc: "Прошивка для Pixel. Полностью вырезает слежку Google и усиливает безопасность ядра Android." }
+            ],
+            learning: [
+                { name: "Hack The Box", url: "https://www.hackthebox.com/", desc: "Огромная лаборатория с виртуальными машинами, которые нужно взломать. Практика для профи." },
+                { name: "TryHackMe", url: "https://tryhackme.com/", desc: "Лучшее место для старта. Обучение идет через игровые комнаты с пошаговыми инструкциями." },
+                { name: "PortSwigger Academy", url: "https://portswigger.net/web-security", desc: "Бесплатная академия от создателей Burp Suite. Учит искать уязвимости веб-сайтов (SQLi, XSS)." },
+                { name: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/", desc: "Мировой стандарт безопасности. Список 10 самых опасных уязвимостей, которые нужно знать." },
+                { name: "OverTheWire", url: "https://overthewire.org/", desc: "Серия варгеймов для изучения командной строки Linux и основ безопасности сетей." },
+                { name: "CTFtime", url: "https://ctftime.org/", desc: "Главный календарь хакерских соревнований (Capture The Flag) по всему миру." },
+                { name: "Root Me", url: "https://www.root-me.org/", desc: "Платформа с сотнями челленджей по криптографии, стеганографии и веб-хакингу." },
+                { name: "Google Hacking DB", url: "https://www.exploit-db.com/google-hacking-database", desc: "База данных поисковых запросов (Dorks) для нахождения уязвимых серверов через Google." },
+                { name: "GTFOBins", url: "https://gtfobins.github.io/", desc: "Справочник по Unix-бинарникам, которые можно использовать для обхода ограничений системы." },
+                { name: "PayloadsAllTheThings", url: "https://github.com/swisskyrepo/PayloadsAllTheThings", desc: "Коллекция готовых кодов (пейлоадов) для тестирования всевозможных атак." },
+                { name: "SecLists", url: "https://github.com/danielmiessler/SecLists", desc: "Списки слов (wordlists) для подбора паролей, фаззинга и поиска скрытых директорий." },
+                { name: "PicoCTF", url: "https://picoctf.org/", desc: "CTF-соревнования, ориентированные на новичков и школьников. Отличный старт." },
+                { name: "HackerOne", url: "https://www.hackerone.com/", desc: "Платформа Bug Bounty. Компании платят белым хакерам за найденные ошибки." },
+                { name: "Codecademy", url: "https://www.codecademy.com/", desc: "Интерактивные курсы программирования. Python и Bash необходимы для автоматизации атак." },
+                { name: "Linux Journey", url: "https://linuxjourney.com/", desc: "Дружелюбный учебник по Linux. От командной строки до настройки сети и ядра." }
+            ],
+            tools: [
+                { name: "Kali Linux", url: "https://www.kali.org/", desc: "Главный дистрибутив хакера. Содержит сотни предустановленных инструментов для пентеста." },
+                { name: "Wireshark", url: "https://www.wireshark.org/", desc: "Сетевой сниффер. Показывает каждый пакет данных, пролетающий через вашу сетевую карту." },
+                { name: "Nmap", url: "https://nmap.org/", desc: "Легендарный сканер портов. Определяет активные хосты и запущенные сервисы в сети." },
+                { name: "Burp Suite", url: "https://portswigger.net/burp", desc: "Прокси-сервер для перехвата и изменения запросов между браузером и сайтом." },
+                { name: "Metasploit", url: "https://www.metasploit.com/", desc: "Мощный фреймворк для создания, тестирования и использования эксплойтов." },
+                { name: "CyberChef", url: "https://gchq.github.io/CyberChef/", desc: "'Кибер-швейцарский нож'. Веб-утилита для кодирования, декодирования и анализа данных." },
+                { name: "Hashcat", url: "https://hashcat.net/", desc: "Самый быстрый в мире восстановитель паролей (брутфорс). Использует мощь GPU." },
+                { name: "Sqlmap", url: "https://sqlmap.org/", desc: "Автоматизированный инструмент для поиска и эксплуатации SQL-инъекций." },
+                { name: "Ghidra", url: "https://ghidra-sre.org/", desc: "Инструмент для реверс-инжиниринга от АНБ. Позволяет разбирать скомпилированные программы." },
+                { name: "Shodan", url: "https://www.shodan.io/", desc: "Поисковик подключенных устройств. Ищет камеры, серверы, светофоры и электростанции." },
+                { name: "VirusTotal", url: "https://www.virustotal.com/", desc: "Агрегатор антивирусов. Проверяет файлы и ссылки сразу через 70+ антивирусных движков." },
+                { name: "Mimikatz", url: "https://github.com/gentilkiwi/mimikatz", desc: "Утилита для извлечения паролей, хешей и PIN-кодов из памяти Windows." },
+                { name: "Putty", url: "https://www.putty.org/", desc: "Простой и популярный SSH-клиент для удаленного управления серверами." },
+                { name: "VirtualBox", url: "https://www.virtualbox.org/", desc: "Бесплатная виртуальная машина. Позволяет безопасно запускать подозрительный софт." },
+                { name: "Docker", url: "https://www.docker.com/", desc: "Платформа контейнеризации. Позволяет быстро развертывать изолированные приложения." }
+            ],
+            intel: [
+                { name: "VirusTotal", url: "https://www.virustotal.com/", desc: "Проверка индикаторов компрометации (IOC). Хеши файлов, IP адреса, домены." },
+                { name: "Wayback Machine", url: "https://archive.org/web/", desc: "Машина времени интернета. Позволяет увидеть удаленные страницы сайтов." },
+                { name: "Sherlock", url: "https://github.com/sherlock-project/sherlock", desc: "Скрипт для поиска никнейма в сотнях социальных сетей и сервисов." },
+                { name: "Have I Been Pwned", url: "https://haveibeenpwned.com/", desc: "База утечек. Проверьте, попал ли ваш email или пароль в публичные сливы." },
+                { name: "Epieos", url: "https://epieos.com/", desc: "OSINT по email. Находит Google ID, отзывы на картах и привязанные сервисы без уведомления жертвы." },
+                { name: "UrlScan.io", url: "https://urlscan.io/", desc: "Песочница для сайтов. Делает скриншот и анализ сайта, чтобы вам не пришлось заходить на него." },
+                { name: "IntelTechniques", url: "https://inteltechniques.com/", desc: "Набор поисковых инструментов для Facebook, Twitter, Instagram и LinkedIn." },
+                { name: "OSINT Framework", url: "https://osintframework.com/", desc: "Интерактивная карта инструментов для разведки по открытым источникам." },
+                { name: "Bellingcat", url: "https://www.bellingcat.com/", desc: "Ресурс для расследователей. Методички по геолокации и верификации контента." },
+                { name: "Yandex Images", url: "https://yandex.com/images/", desc: "Поиск по картинкам. Часто работает лучше Google для поиска людей и локаций в СНГ." },
+                { name: "DeHashed", url: "https://dehashed.com/", desc: "Поисковик по взломанным базам данных. Показывает расшифрованные пароли (платно)." },
+                { name: "ViewDNS", url: "https://viewdns.info/", desc: "Мощный набор DNS утилит. История IP, Reverse Whois и многое другое." },
+                { name: "CheckPhish", url: "https://checkphish.ai/", desc: "ИИ-детектор фишинга. Анализирует визуальную составляющую сайта на предмет подделки." },
+                { name: "ThreatMap", url: "https://threatmap.fortiguard.com/", desc: "Красивая карта кибератак в реальном времени. Полезна для мониторинга активности." },
+                { name: "IP Logger", url: "https://iplogger.org/", desc: "Создание ловушек. Генерирует ссылку, клик по которой раскрывает IP адрес и устройство." }
+            ]
+        };
+
+        // === ЛОГИКА ОТРИСОВКИ ===
+        const listContainer = document.getElementById('links-list');
+        const headerTitle = document.getElementById('cat-title');
+        const tabs = document.querySelectorAll('.tab-btn');
+
+        function loadCategory(catName) {
+            tabs.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            listContainer.innerHTML = '';
+            
+            const titles = {
+                privacy: '> MODULE 01: PRIVACY & ANON',
+                learning: '> MODULE 02: EDUCATION & CTF',
+                tools: '> MODULE 03: TOOLKIT',
+                intel: '> MODULE 04: INTEL & OSINT'
+            };
+            
+            headerTitle.textContent = titles[catName];
+            const links = database[catName];
+
+            links.forEach((link, index) => {
+                const idx = (index + 1).toString().padStart(2, '0');
+                
+                // Создаем карточку
+                const card = document.createElement('div');
+                card.className = 'link-card';
+                
+                card.innerHTML = `
+                    <div class="card-top">
+                        <span class="link-index">[${idx}]</span>
+                        <span class="link-name">${link.name}</span>
+                    </div>
+                    <div class="link-desc">${link.desc}</div>
+                    <a href="${link.url}" target="_blank" class="access-btn">ACCESS TERMINAL -></a>
+                `;
+
+                listContainer.appendChild(card);
+            });
+        }
+
+        // Автозапуск
+        document.querySelector('.tab-btn').click();
+
+        // Снег (Темный пепел)
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            const snowCount = 40;
+            const symbols = ['1', '0', '.', '*', '+', 'x'];
+
+            for (let i = 0; i < snowCount; i++) {
+                const snow = document.createElement('div');
+                snow.className = 'snowflake';
+                snow.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                snow.style.left = Math.random() * 100 + 'vw';
+                snow.style.animationDuration = Math.random() * 5 + 5 + 's';
+                snow.style.fontSize = Math.random() * 10 + 10 + 'px';
+                snow.style.opacity = Math.random() * 0.5;
+                snow.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(snow);
+            }
+        }
+        createSnow();
+    </script>
+</body>
+</html>
